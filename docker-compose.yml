@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: images_manager
+    ports:
+      - "8000:8000"
+    environment:
+      - ADMIN_USER=${ADMIN_USER:-admin}
+      - ADMIN_PASS=${ADMIN_PASS:-changeme}
+      - SECRET_KEY=${SECRET_KEY:-supersecretkey-change-in-production}
+      - DATABASE_URL=sqlite+aiosqlite:////data/db.sqlite3
+    volumes:
+      - db_data:/data
+      - storage_originals:/storage/originals
+      - storage_public:/storage/public
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  db_data:
+    driver: local
+  storage_originals:
+    driver: local
+  storage_public:
+    driver: local
